@@ -43,16 +43,19 @@ jobs:
         version:
           - name: "23.05.6"
             short: "23"
+            target: "x86_64"
             gcc: "12.3.0"
             ext: "tar.xz"
             url: "https://downloads.openwrt.org/releases/23.05.6/targets/x86/64/openwrt-sdk-23.05.6-x86-64_gcc-12.3.0_musl.Linux-x86_64.tar.xz"
           - name: "24.10.6"
             short: "24"
+            target: "x86_64"
             gcc: "13.3.0"
             ext: "tar.zst"
             url: "https://downloads.openwrt.org/releases/24.10.6/targets/x86/64/openwrt-sdk-24.10.6-x86-64_gcc-13.3.0_musl.Linux-x86_64.tar.zst"
           - name: "25.12.2"
             short: "25"
+            target: "x86_64"
             gcc: "14.3.0"
             ext: "tar.zst"
             url: "https://downloads.openwrt.org/releases/25.12.2/targets/x86/64/openwrt-sdk-25.12.2-x86-64_gcc-14.3.0_musl.Linux-x86_64.tar.zst"
@@ -145,6 +148,7 @@ jobs:
       - name: Collect Build Artifacts
         run: |
           SDK_VERSION="${{ matrix.version.name }}"
+          TARGET="${{ matrix.version.target }}"
           mkdir -p ipk_output
 
           # Extract PKG_VERSION and PKG_RELEASE from Makefile
@@ -154,7 +158,7 @@ jobs:
           # 1. Collect .ipk files (OpenWrt 23/24)
           for f in ../openwrt-sdk/bin/packages/x86_64/base/luci-app-adguardhome_*.ipk; do
             if [ -f "$f" ]; then
-              newname="luci-app-adguardhome_${PKG_VER}_${PKG_REL}_openwrt-${SDK_VERSION}_all.ipk"
+              newname="luci-app-adguardhome_${PKG_VER}_${PKG_REL}_openwrt-${SDK_VERSION}_${TARGET}_all.ipk"
               cp "$f" "ipk_output/${newname}"
               echo "Found: $newname"
             fi
@@ -163,7 +167,7 @@ jobs:
           # 2. Collect .apk files (OpenWrt 25+)
           for f in ../openwrt-sdk/bin/packages/x86_64/base/luci-app-adguardhome-*.apk; do
             if [ -f "$f" ]; then
-              newname="luci-app-adguardhome_${PKG_VER}_${PKG_REL}_openwrt-${SDK_VERSION}_all.apk"
+              newname="luci-app-adguardhome_${PKG_VER}_${PKG_REL}_openwrt-${SDK_VERSION}_${TARGET}_all.apk"
               cp "$f" "ipk_output/${newname}"
               echo "Found: $newname"
             fi
@@ -230,7 +234,7 @@ jobs:
             for pkg in artifacts/*.*; do
               [ -f "$pkg" ] || continue
               filename=$(basename "$pkg")
-              # Extract version from: luci-app-adguardhome_1.8_13_openwrt-23.05.6_all.ipk
+              # Extract version from: luci-app-adguardhome_1.0.3_1_openwrt-23.05.6_x86_64_all.ipk
               sdk=$(echo "$filename" | grep -oP 'openwrt-\K[0-9.]+')
               [ -z "$sdk" ] && sdk="unknown"
               echo "| $sdk | \`$filename\` |"
